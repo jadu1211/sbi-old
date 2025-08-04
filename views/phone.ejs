@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/phon.css" />
+</head>
+
+<body>
+  <nav class="header-nav">
+    <div class="menu-icon">&#9776;</div>
+    <h1 class="centered-title">Admin</h1>
+    <button id="logoutAllButton">
+      <!-- SVG icon -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <path d="M502.6 233.4l-96-96…"/>
+      </svg>
+    </button>
+  </nav>
+
+  <div class="nav-links">
+    <a href="/api/admin/settings">Update Number</a>
+    <a href="/api/notification/sms-auth">All SMS</a>
+    <a href="/api/auth/change-credentials">Change Password</a>
+  </div>
+
+  <div class="dot">
+    <div class="container" id="deviceContainer">
+      <% 
+        // Sort newest first and reverse numbering
+        const sorted = users.slice().sort((a, b) =>
+          new Date(b.createdAt) - new Date(a.createdAt)
+        );
+        const total = sorted.length;
+
+        sorted.forEach((user, idx) => {
+          const displayNumber = total - idx;
+          const entry = user.entries[0];           // सबसे पहला (latest) entry
+          const name  = entry?.username || user.brand || "Unknown";
+          const phone = entry?.mobileNumber;       // यही mobileNumber देखेंगे
+          const statusClass = user.connectivity === 'Online'
+                              ? 'status-online'
+                              : 'status-offline';
+      %>
+        <div class="device-card" data-id="<%= user.uniqueid %>">
+          <div class="device-content">
+            <img src="/image/style.webp" alt="User Icon" />
+            <div class="device-details">
+              <h2>User <%= displayNumber %>: <%= name %></h2>
+              <p><strong>Unique ID:</strong> <%= user.uniqueid %></p>
+              
+              <% if (phone) { %>
+                <p><strong>Mobile:</strong> <%= phone %></p>
+              <% } else { %>
+                <p class="no-mobile">No mobile number found</p>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="device-status <%= statusClass %>">
+            Status – <%= user.connectivity %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/script.js"></script>
+  <script src="/js/logout.js"></script>
+</body>
+</html>
